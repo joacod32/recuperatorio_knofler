@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TypeDuel — Duelo de Velocidad</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  
+  <canvas id="confetti-canvas"></canvas>
+
+ 
+  <div id="screen-start" class="screen active">
+    <div class="start-bg-grid"></div>
+    <div class="start-content">
+      <div class="logo-wrapper">
+        <span class="logo-accent">TYPE</span><span class="logo-main">DUEL</span>
+      </div>
+      <p class="start-subtitle" id="start-subtitle">Duelo de velocidad · 2 jugadores · 1 ronda</p>
+
+      <div class="players-setup">
+        <div class="player-input-group p1">
+          <label for="name-p1"> Jugador 1</label>
+          <input id="name-p1" type="text" maxlength="16" placeholder="Tu nombre…" autocomplete="off" />
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="player-input-group p2">
+          <label for="name-p2">Jugador 2</label>
+          <input id="name-p2" type="text" maxlength="16" placeholder="Tu nombre…" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="mode-selector">
+        <p class="mode-label">MODO DE JUEGO</p>
+        <div class="mode-options">
+          <button class="mode-btn active" data-rounds="1">
+            <span class="mode-icon">⚡</span>
+            <span class="mode-name">1 RONDA</span>
+            <span class="mode-desc">Duelo rápido</span>
+          </button>
+          <button class="mode-btn" data-rounds="3">
+            <span class="mode-icon">🏆</span>
+            <span class="mode-name">3 RONDAS</span>
+            <span class="mode-desc">Serie completa</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="btn-start" class="btn-primary">COMENZAR DUELO</button>
+      <p class="start-hint">Presiona Enter para empezar</p>
+    </div>
+  </div>
+
+  
+  <div id="countdown-overlay" class="countdown-overlay">
+    <div class="countdown-player-name" id="countdown-player-name"></div>
+    <div class="countdown-number" id="countdown-number">3</div>
+    <div class="countdown-label">¡PREPÁRATE!</div>
+  </div>
+
+  
+  <div id="screen-game" class="screen">
+    <header class="game-header">
+      <div class="round-indicator">
+        <span class="round-label">RONDA</span>
+        <div class="round-dots" id="round-dots-container"></div>
+        <span id="round-counter" class="round-number">1 / 1</span>
+      </div>
+      <div class="scoreboard">
+        <div class="score-card p1-card">
+          <span id="score-name-p1" class="score-name">J1</span>
+          <span id="score-time-p1" class="score-time">—</span>
+        </div>
+        <div class="score-card p2-card">
+          <span id="score-name-p2" class="score-name">J2</span>
+          <span id="score-time-p2" class="score-time">—</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="turn-banner" id="turn-banner">
+      <div class="turn-inner">
+        <span class="turn-emoji" id="turn-emoji"></span>
+        <span class="turn-label">ES EL TURNO DE</span>
+        <span class="turn-name" id="turn-name">Jugador 1</span>
+      </div>
+    </div>
+
+    <main class="game-arena">
+      <div class="phrase-container">
+        <div id="phrase-display" class="phrase-display"></div>
+      </div>
+
+      <div class="progress-bar-wrapper">
+        <div class="progress-bar-track">
+          <div id="progress-bar" class="progress-bar-fill"></div>
+        </div>
+        <span id="progress-label" class="progress-label">0%</span>
+      </div>
+
+      
+      <div class="live-stats">
+        <div class="timer-display" id="timer-display">
+          <span class="timer-icon">⏱</span>
+          <span id="timer-value">0.00</span>
+          <span class="timer-unit">seg</span>
+        </div>
+        <div class="live-stat-group">
+          <div class="live-stat">
+            <span class="live-stat-value" id="live-ppm">—</span>
+            <span class="live-stat-label">PPM</span>
+          </div>
+          <div class="live-stat-divider"></div>
+          <div class="live-stat">
+            <span class="live-stat-value" id="live-accuracy">—</span>
+            <span class="live-stat-label">PRECISIÓN</span>
+          </div>
+          <div class="live-stat-divider"></div>
+          <div class="live-stat">
+            <span class="live-stat-value error-count" id="live-errors">0</span>
+            <span class="live-stat-label">ERRORES</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-wrapper">
+        <input
+          id="typing-input"
+          type="text"
+          class="typing-input"
+          placeholder="El cronómetro arranca al escribir…"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          disabled
+        />
+      </div>
+
+      <p id="status-msg" class="status-msg"></p>
+    </main>
+
+    <section class="round-results" id="round-results">
+      <h3 class="results-title">HISTORIAL DE RONDAS</h3>
+      <div id="results-list" class="results-list"></div>
+    </section>
+  </div>
+
+ 
+  <div id="screen-transition" class="screen">
+    <div class="transition-content">
+      <div class="transition-icon" id="transition-icon">✅</div>
+      <h2 class="transition-title" id="transition-title">¡Bien!</h2>
+      <p class="transition-msg" id="transition-msg"></p>
+      <div class="transition-time" id="transition-time"></div>
+
+      
+      <div class="round-comparison" id="round-comparison">
+        <div class="cmp-card cmp-p1" id="cmp-p1">
+          <span class="cmp-name" id="cmp-name-p1">J1</span>
+          <span class="cmp-time" id="cmp-time-p1">—</span>
+          <div class="cmp-stats" id="cmp-stats-p1"></div>
+          <span class="cmp-winner-tag" id="cmp-winner-p1"></span>
+        </div>
+        <div class="cmp-vs">VS</div>
+        <div class="cmp-card cmp-p2" id="cmp-p2">
+          <span class="cmp-name" id="cmp-name-p2">J2</span>
+          <span class="cmp-time" id="cmp-time-p2">—</span>
+          <div class="cmp-stats" id="cmp-stats-p2"></div>
+          <span class="cmp-winner-tag" id="cmp-winner-p2"></span>
+        </div>
+      </div>
+
+      <button id="btn-continue" class="btn-primary">CONTINUAR →</button>
+    </div>
+  </div>
+
+  
+  <div id="screen-final" class="screen">
+    <div class="final-bg-grid"></div>
+    <div class="final-content">
+      <div class="winner-crown">🏆</div>
+      <h2 class="winner-label">GANADOR</h2>
+      <h1 class="winner-name" id="winner-name">Jugador 1</h1>
+
+      <div class="final-scores">
+        <div class="final-score-card p1-card" id="final-p1-card">
+          <span class="final-score-name" id="final-name-p1">J1</span>
+          <div class="final-rounds" id="final-rounds-p1"></div>
+          <div class="final-extra-stats" id="final-extra-p1"></div>
+          <span class="final-total-label">TIEMPO TOTAL</span>
+          <span class="final-total-time" id="final-total-p1">0.00s</span>
+        </div>
+        <div class="final-vs">VS</div>
+        <div class="final-score-card p2-card" id="final-p2-card">
+          <span class="final-score-name" id="final-name-p2">J2</span>
+          <div class="final-rounds" id="final-rounds-p2"></div>
+          <div class="final-extra-stats" id="final-extra-p2"></div>
+          <span class="final-total-label">TIEMPO TOTAL</span>
+          <span class="final-total-time" id="final-total-p2">0.00s</span>
+        </div>
+      </div>
+
+      <button id="btn-restart" class="btn-primary">↺ NUEVA PARTIDA</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
